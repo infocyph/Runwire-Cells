@@ -393,6 +393,11 @@ Keep crates/abstractions only where they reduce complexity, isolate a safety bou
 - [ ] **S10.11** Review skipped/failing CI gates and release blockers; distinguish local-only MVP readiness from distributed readiness. Do not mark clustering done just because local actor API passes.
 - [ ] **S10.12** Prepare release handoff with candidate SHA, artifacts, changelog, license/dependency notices, supported matrix and human go/no-go. Leave branch unmerged, untagged and unpublished until maintainer authorizes.
 
+
+- [ ] **S10.13** Publish the Cells OS/architecture/libc/PHP minor/NTS/ZTS/extension ABI matrix. Start with Linux x86_64 and aarch64, PHP 8.4/8.5; distinguish tested, unsupported and unverified combinations.
+- [ ] **S10.14** Qualify macOS and Windows as separately tracked targets using clean PIE installs, PHP host lifecycle, local durable recovery and supported cluster transport tests. Record platform-specific gaps and keep unverified targets unadvertised.
+- [ ] **S10.15** Validate any companion host's installation, upgrades, privileges, shutdown and recovery independently on each supported target. Publish ABI-matched artifact provenance and reproducible source-build instructions.
+
 **Gate:** Support claims match independently verified production topology, durability and PHP ABI; no high-severity unresolved safety flaws.
 
 ### Stage-by-stage deliverable acceptance, separated from the final distributed goal
@@ -493,7 +498,7 @@ Competitor comparisons: optional celld/Durable Objects-style system **only** for
 - [ ] **ER-S02** Select the standalone Cells host/service packaging and safe startup/shutdown/privilege model from S0 evidence.
 - [ ] **ER-S03** Choose local transactional storage, acknowledgment/deduplication semantics and crash-recovery tests before S2.
 - [ ] **ER-S04** Prove storage-enforced fencing, stale-owner rejection, and partition behavior before enabling distributed mutation.
-- [ ] **ER-S05** Add explicit PHP ABI/OS certification, installer integrity and host provisioning evidence for Cells independently.
+- [ ] **ER-S05** Complete S10.13–S10.15 PHP ABI/OS certification, installer integrity and host provisioning evidence for Cells independently.
 - [ ] **ER-S06** Keep optional ecosystem integration outside S0–S10 blockers; document independent compatibility and versioning.
 - [ ] **ER-S07** Synchronize ER tasks with S0–S10 status, per-task commits, CI artifacts and evidence before marking complete.
 
