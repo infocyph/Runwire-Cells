@@ -470,3 +470,31 @@ Competitor comparisons: optional celld/Durable Objects-style system **only** for
 7. Data schema evolution, backup, cross-version messages and rolling upgrades.
 
 **This planning branch is documentation-only. No Rust implementation, implicit dependencies or durability guarantees are asserted.**
+
+## Ecosystem reconciliation and PIE extension mandate (2026-12-20)
+
+**Planning status:** This is a product boundary clarification, not an implementation or certified durability claim. Preserve the existing S0–S10 task tracker and all safety gates.
+
+### Final product boundary
+- Runwire-Cells is a **standalone Rust-backed stateful PHP actor/cell engine distributed as its own PIE-installable PHP extension**. PIE packaging is mandatory, not an optional integration method. A separately packaged persistent host/service may also be needed, but must be implemented and distributed within the Cells product, never borrowed from Runwire-Core.
+- Runwire-Core is independently a PIE PHP extension for native networking and PHP server execution. Cells must **not** depend on Core's extension, native event loop, launcher, worker supervisor or ABI.
+- Runwire is a separate pure-PHP Composer package and may independently choose optional integration. Cells must not require Runwire.
+- Do not merge Cells into Core, or make HTTP protocol implementations, generic networking, or stateless application-server routing part of Cells' primary product responsibilities. Cells owns identity, ordered bounded mailboxes, activation/eviction, transactional persistence, deduplication, recovery, placement, fenced ownership, replication and cluster operations.
+
+### Execution, safety and deployment
+- Rust may perform native I/O and storage tasks; PHP cell methods and PHP values remain on valid owning Zend/TSRM execution contexts. No live PHP object migration between workers/nodes; serialize committed state and reactivate on a valid executor.
+- Prove the persistent PHP host model in S0, including PIE install/load/unload, PHP 8.4/8.5 NTS/ZTS, process crash, callback cancellation and memory ownership. An installed extension alone is not a running durable cluster.
+- For every durable write, define an explicit transaction and acknowledgment linearization point. Multi-node mutation must remain disabled until storage-enforced monotonic fencing rejects stale owners at commit time.
+- Distinguish local volatile, local durable, multi-process and distributed release claims. Publish no untested RPO=0, exactly-once external side effects, hostile-tenant sandboxing or universal high availability.
+- Cross-product integration is allowed only as an explicitly optional, separately approved application-level interface; never a mandatory dependency or release blocker.
+
+### Additional authoritative open tasks
+- [ ] **ER-S01** Verify independently PIE packaging and persistent PHP executor/host lifetime in S0; no Core runtime symbols or binaries.
+- [ ] **ER-S02** Select the standalone Cells host/service packaging and safe startup/shutdown/privilege model from S0 evidence.
+- [ ] **ER-S03** Choose local transactional storage, acknowledgment/deduplication semantics and crash-recovery tests before S2.
+- [ ] **ER-S04** Prove storage-enforced fencing, stale-owner rejection, and partition behavior before enabling distributed mutation.
+- [ ] **ER-S05** Add explicit PHP ABI/OS certification, installer integrity and host provisioning evidence for Cells independently.
+- [ ] **ER-S06** Keep optional ecosystem integration outside S0–S10 blockers; document independent compatibility and versioning.
+- [ ] **ER-S07** Synchronize ER tasks with S0–S10 status, per-task commits, CI artifacts and evidence before marking complete.
+
+**Workflow:** Complete each checklist task with its evidence and tracker in the same commit, GitHub Actions CI authority, Ubuntu-latest where applicable, concurrency cancel, no automatic merges/tags/releases.
